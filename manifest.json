@@ -1,17 +1,17 @@
 {
  "app": "studyhub",
- "version": "2026.11.18-1",
+ "version": "2026.11.22-1",
  "desktop": "2.0.1",
  "files": [
   {
    "path": "content.json",
-   "sha256": "9a747c68c2e61977530c6bfb4843c09a6a6cc621b3fc1ef07133f4c1d113b53b",
-   "size": 6287518
+   "sha256": "059e9d144f5ae45ab309a215f6d558c609b13ddd8e2b0501005f4509f189ab76",
+   "size": 6323640
   },
   {
    "path": "index.html",
-   "sha256": "08060cbfdb2917be00fc8527485871b16d4a2fccc217a0aa0b5d56d4dcb3bcca",
-   "size": 50041
+   "sha256": "39f921821b1a5fb51bc636f184b9203028f0d0e31f4721b2a857afa06d16dd5d",
+   "size": 50285
   },
   {
    "path": "pkg/studyhub_web.js",
@@ -20,15 +20,15 @@
   },
   {
    "path": "pkg/studyhub_web_bg.wasm",
-   "sha256": "76c399d2bc5cecdfdd2c741eb1c7f2157f3488e9048b51b5cf802a99805aa9c0",
-   "size": 802055
+   "sha256": "0c28b948ec26305e907c70df8c0612c6523eae532d80eacc247a2414208949ca",
+   "size": 802507
   }
  ],
  "desktop_files": [
   {
    "path": "download/app/MechatronicsStudyHub.exe",
-   "sha256": "ead535b624a483878a0a8090ad26f1f1c4bd6700fe00ba2fd46570f80b046d69",
-   "size": 9071104
+   "sha256": "2497f94b746d567b4ef23218250d6cb6b8970ae6225450a64c7033c1eed513df",
+   "size": 9107968
   }
  ]
 }

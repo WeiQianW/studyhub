@@ -1,0 +1,28 @@
+# Revision Set E picture questions (Q26–31, Q34, Q35), with original drawings from quiz_figs.py.
+# (topic, question, options, answer, explanation, zh question, zh options, zh explanation, figure key)
+Q = [
+("d10", "Refer to the diagram. Name the part marked X.", ["Shaft", "Screw", "Bearings", "End bells"], 0,
+ "X points to the shaft: the rod through the armature and commutator that carries the turning force out of the motor.",
+ "参看图示，写出标有 X 的部件名称。", ["轴", "螺钉", "轴承", "端盖"], "X 指向轴：穿过电枢和换向器、把转动力传出电动机的杆。", "q26"),
+("d10", "Refer to the diagram. The components marked X are known as:", ["End bells", "Bearings", "End covers", "Ventilation cover"], 0,
+ "Both arrows point to the end pieces that close each end of the housing and hold the bearings: the end bells (end shields).",
+ "参看图示，标有 X 的部件称为：", ["端盖（端罩）", "轴承", "端面盖板", "通风罩"], "两个箭头都指向封住机壳两端、装着轴承的部件：端盖（端罩）。", "q27"),
+("d8", "The maintenance schedule shown: how often are the operational checks on the main circuit breakers done?", ["Weekly", "Monthly", "Annually", "Bi-monthly"], 2,
+ "Main circuit breakers, operational check: the dot is in the Annually column.",
+ "按图中的维护计划表，主断路器的操作检查多久做一次？", ["每周", "每月", "每年", "每两个月"], "主断路器的操作检查：圆点在“每年”一栏。", "q28"),
+("d3", "Refer to the circuit. Name the component marked Z.", ["Start button", "Switch button", "Normally closed button", "Emergency stop button"], 0,
+ "Z is the normally open push button after STOP that energises M1 and is held in by the M1 contact: the (forward) start button.",
+ "参看电路图，写出标有 Z 的元件名称。", ["起动按钮", "开关按钮", "常闭按钮", "急停按钮"], "Z 是停止按钮之后的常开按钮，按下使 M1 通电并由 M1 触点自锁：（正转）起动按钮。", "q29"),
+("d2", "The component shown in Figure A is known as:", ["Contactor", "Overload relay", "Direct on-line starter", "Star-delta starter"], 1,
+ "A current-setting dial, a reset button and a 95–96 NC trip contact: a thermal overload relay.",
+ "图 A 所示的元件称为：", ["接触器", "过载继电器", "直接起动器", "星三角起动器"], "有电流整定旋钮、复位按钮和 95–96 常闭脱扣触点：热过载继电器。", "q30"),
+("d2", "Name the component in Figure B:", ["Contactor", "Star-delta starter", "Direct on-line starter", "Forward and reverse starter"], 0,
+ "Three main poles (1/L1–6/T3) switched by a coil (A1–A2): a contactor.",
+ "写出图 B 中元件的名称：", ["接触器", "星三角起动器", "直接起动器", "正反转起动器"], "三对主触点 (1/L1–6/T3) 由线圈 (A1–A2) 控制：接触器。", "q31"),
+("d3", "Name the component shown:", ["Stop button", "Start button", "Normally closed button", "Emergency stop button"], 3,
+ "Red mushroom head on a yellow background: an emergency stop. It latches open until twisted or pulled to reset.",
+ "写出图中元件的名称：", ["停止按钮", "起动按钮", "常闭按钮", "急停按钮"], "黄色底座上的红色蘑菇头：急停按钮。按下后保持断开，须旋转或拉起才能复位。", "q34"),
+("d3", "Refer to the picture. Name the component:", ["Overload", "Start button", "Normally closed button", "Emergency stop button"], 1,
+ "A green flush push button with a normally open (13–14) contact block: a start button.",
+ "参看图片，写出元件名称：", ["过载继电器", "起动按钮", "常闭按钮", "急停按钮"], "绿色平头按钮，配常开 (13–14) 触点块：起动按钮。", "q35"),
+]

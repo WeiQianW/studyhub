@@ -15,6 +15,7 @@ pub struct Q {
     ans: usize,
     ex: String,
     zex: Option<String>,
+    fig: Option<String>,
 }
 
 pub struct QuizSt {
@@ -56,6 +57,7 @@ pub fn start() {
                 ans: idx.iter().position(|&i| i == ans).unwrap_or(usize::MAX),
                 ex: vs(q, 4).unwrap_or("").into(),
                 zex: z.and_then(|z| vs(z, 2)).map(String::from),
+                fig: vs(q, 5).filter(|f| !f.is_empty()).map(String::from),
             }
         })
         .collect();
@@ -160,12 +162,13 @@ pub fn render() {
                     String::new()
                 };
                 format!(
-                    "<div class=\"card quiz\"><div class=\"qhead\"><span>Question {} of {}</span><span>{} · {}</span></div>\n    <div class=\"qtext\">{}</div>\n    <div class=\"opts\">{}</div>\n    {}\n    </div>",
+                    "<div class=\"card quiz\"><div class=\"qhead\"><span>Question {} of {}</span><span>{} · {}</span></div>\n    <div class=\"qtext\">{}</div>{}\n    <div class=\"opts\">{}</div>\n    {}\n    </div>",
                     i + 1,
                     qs.len(),
                     wk(t),
                     ttp(t),
                     tl(&q.q, q.zq.as_deref()),
+                    q.fig.as_ref().map(|f| format!("<figure class=\"qfig\">{}</figure>", f)).unwrap_or_default(),
                     opts,
                     after
                 )
