@@ -457,3 +457,17 @@ pre.fxex{font-size:15px}
 .eq{font-size:23px} .eq small{font-size:16px}
 .eq-s{font-size:1.3em}
 @media (max-width:640px){.fx-eq{font-size:1.25em}.fxrow>summary .body{font-size:16.5px}.eq{font-size:20px}}
+/* Account button and menu (sites hosted outside Claude) */
+.acct{position:relative;display:inline-flex}
+.acct:empty{display:none}
+.acct-b{height:30px;min-width:30px;padding:0 10px;border:1px solid var(--line2);background:transparent;color:var(--fg);font:500 12.5px var(--f-m);letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.acct-b:hover,.acct-b[aria-expanded=true]{border-color:var(--orange);color:var(--orange)}
+.acct-b.on{padding:0;width:30px;border-radius:50%;overflow:hidden}
+.acct-b.on img{width:100%;height:100%;object-fit:cover;display:block}
+.acct-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:min(300px,86vw);background:var(--panel);border:1px solid var(--line2);border-top:2px solid var(--orange);padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.acct-note{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.acct-who{margin:0;font-weight:600}.acct-who small{font-weight:400;color:var(--muted)}
+.acct-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);text-decoration:none;font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.acct-row:hover{border-color:var(--blue);background:var(--blue-soft)}
+@media (max-width:480px){.tb-brand a{font-size:17px;letter-spacing:0;line-height:1.05}.tb-brand .lbl{display:none}.seg button{padding:5px 6px}}
+@media (max-width:400px){.tb-brand a{font-size:14px}}

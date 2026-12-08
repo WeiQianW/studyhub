@@ -18,7 +18,9 @@ thread_local! {
     static DBH: RefCell<Option<JsValue>> = RefCell::new(None);
     static UID: RefCell<Option<String>> = RefCell::new(None);
     static LOCAL: RefCell<Option<JsValue>> = RefCell::new(None);
+    static WEB: RefCell<bool> = RefCell::new(false);
 }
+fn web() -> bool { WEB.with(|w| *w.borrow()) }
 
 const LP: &str = "learning-hub:";
 /// The browser store, when this copy runs outside Claude and the browser allows it.
@@ -32,8 +34,9 @@ fn local_store() -> Option<JsValue> {
     Some(ls)
 }
 /// Load what this browser saved before. Returns false when the browser offers no storage.
-fn load_local() -> bool {
-    let Some(ls) = local_store() else { return false };
+fn load_local(keep: bool) -> Option<Vec<String>> {
+    let ls = local_store()?;
+    let mut got = Vec::new();
     let n = get(&ls, "length").as_f64().unwrap_or(0.0) as u32;
     let keys: Vec<String> = (0..n).filter_map(|i| call(&ls, "key", &[i.into()]).ok()?.as_string()).collect();
     for k in keys {
@@ -41,10 +44,11 @@ fn load_local() -> bool {
         if id != "hub" && !id.starts_with("note-") { continue; }
         let txt = call(&ls, "getItem", &[k.clone().into()]).ok().and_then(|v| v.as_string()).unwrap_or_default();
         apply_doc(id, &txt);
+        got.push(id.to_string());
     }
-    LOCAL.with(|l| *l.borrow_mut() = Some(ls));
+    if keep { LOCAL.with(|l| *l.borrow_mut() = Some(ls)); }
     crate::apply_theme();
-    true
+    Some(got)
 }
 
 /// The database namespace, once connected.
@@ -82,7 +86,21 @@ pub fn init() {
             }
             None => {
                 crate::notebook::on_offline();
-                if load_local() { set_sync(Sync::Local); render(false); } else { set_sync(Sync::Off); }
+                // Hosted outside Claude: use the site's own sign-in when the learner is signed in.
+                if crate::account::probe().await && crate::account::signed_in() {
+                    if let Some(docs) = crate::account::load().await {
+                        let has_hub = docs.iter().any(|(id, _)| id == "hub");
+                        for (id, txt) in &docs { if id == "hub" || id.starts_with("note-") { apply_doc(id, txt); } }
+                        WEB.with(|w| *w.borrow_mut() = true);
+                        crate::apply_theme();
+                        set_sync(Sync::Cloud);
+                        // First sign-in: carry over what this browser saved so nothing is lost.
+                        if !has_hub { if let Some(keys) = load_local(false) { mark("hub".into()); for k in keys { if k != "hub" { mark(k); } } } }
+                        render(false);
+                        return;
+                    }
+                }
+                if load_local(true).is_some() { set_sync(Sync::Local); render(false); } else { set_sync(Sync::Off); }
             }
         }
     });
@@ -141,7 +159,7 @@ fn mark(key: String) {
         set_sync(if ok { Sync::Local } else { Sync::Failed });
         return;
     }
-    if COL.with(|c| c.borrow().is_none()) { return; }
+    if COL.with(|c| c.borrow().is_none()) && !web() { return; }
     DIRTY.with(|d| d.borrow_mut().insert(key));
     if TIMER.with(|t| t.replace(true)) { return; }
     timeout(900, || { TIMER.with(|t| *t.borrow_mut() = false); flush(); });
@@ -170,6 +188,10 @@ fn flush() {
         loop {
             let next = DIRTY.with(|d| { let mut d = d.borrow_mut(); let k = d.iter().next().cloned(); if let Some(k) = &k { d.remove(k); } k });
             let Some(key) = next else { break };
+            if web() {
+                if !crate::account::put(&key, &body(&key)).await { DIRTY.with(|d| d.borrow_mut().insert(key)); ok = false; break; }
+                continue;
+            }
             let Some(col) = COL.with(|c| c.borrow().clone()) else { break };
             let val = JSON::parse(&body(&key)).unwrap_or(JsValue::NULL);
             let res = match call(&col, "doc", &[key.clone().into()]) { Ok(d) => acall(&d, "set", &[val]).await, Err(e) => Err(e) };

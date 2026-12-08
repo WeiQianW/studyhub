@@ -1,6 +1,7 @@
 //! Learning Hub: one Rust/WebAssembly app for the Math, Mechatronics and
 //! Computer Vision tracks. No framework: views are HTML strings, events are
 //! delegated from the document, and content is fetched per track on demand.
+mod account;
 mod cv;
 mod calc;
 mod data;
@@ -301,6 +302,7 @@ fn render_chrome_in(route: &str, bo: bool) {
   <button class="ibtn" data-act="search" aria-label="{search}" title="{search} ( / )"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <span class="seg" role="group" aria-label="Language"><button data-act="lang" data-v="en" aria-pressed="{en}">EN</button><button data-act="lang" data-v="zh" aria-pressed="{zhp}">中文</button><button data-act="lang" data-v="both" aria-pressed="{bo}" title="English + 中文">EN+中</button></span>
   <button class="ibtn" data-act="theme" aria-label="{theme}" title="{theme}">{ticon}</button>
+  <span id="acct" class="acct"></span>
 </div>
 <div class="tb-cell tb-sync"><span class="lbl">{storage}</span><span id="sync"></span></div>"##,
         title = tr("Learning hub", "学习中心"), tracks = tr("Tracks", "学习路线"),
@@ -310,6 +312,7 @@ fn render_chrome_in(route: &str, bo: bool) {
         frac = if n == 0 { 0.0 } else { d as f64 / n as f64 }, search = tr("Search", "搜索"), en = !zh_on && !bo, zhp = zh_on, bo = bo,
         theme = tr("Switch light or dark", "切换浅色或深色"), ticon = if dark { "☀" } else { "☾" }, storage = tr("Storage", "存储"));
     set_html("tb", &h);
+    account::render();
     render_sync();
     if let Some(r) = doc().document_element() { let _ = r.set_attribute("lang", if zh_on { "zh-Hans" } else { "en" }); }
 }
@@ -387,8 +390,10 @@ fn close_search() { if let Some(d) = by_id("sx").and_then(|e| e.dyn_into::<HtmlD
 fn on_click(e: Event) {
     let Some(tg) = e.target().and_then(|x| x.dyn_into::<Element>().ok()) else { return };
     if tg.id() == "sx" { close_search(); return; }
+    if tg.closest("#acct").ok().flatten().is_none() { account::close(); }
     let Some(el) = tg.closest("[data-act]").ok().flatten() else { return };
     let at = |k: &str| el.get_attribute(k).unwrap_or_default();
+    if account::click(&at("data-act")) { return; }
     match at("data-act").as_str() {
         "lang" => { let v = at("data-v"); app(|a| { a.zh = v == "zh"; a.both = v == "both"; }); store::save(); render(false); if by_id("sx").is_some() { set_html("sx-l", ""); } }
         "theme" => { app(|a| a.theme = if a.theme == "light" { "dark".into() } else { "light".into() }); apply_theme(); store::save(); render_chrome(&hash()); }
