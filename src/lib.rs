@@ -100,13 +100,54 @@ pub fn is_done(k: &str) -> bool { app(|a| a.done.contains(k)) }
 
 // ---------- content loading ----------
 
+thread_local! {
+    /// Set while warming the cache ahead of a click: those loads don't redraw the page.
+    static QUIET: Cell<bool> = Cell::new(false);
+    /// Files a page asked for while a quiet load of them was already running.
+    static WAITING: RefCell<HashSet<String>> = RefCell::new(HashSet::new());
+}
 fn load_once(key: &str, fut: impl Future<Output = Result<(), String>> + 'static) {
-    if !app(|a| a.loading.insert(key.to_string())) { return; }
+    let quiet = QUIET.with(|q| q.get());
+    if !app(|a| a.loading.insert(key.to_string())) {
+        if !quiet { WAITING.with(|w| w.borrow_mut().insert(key.to_string())); }
+        return;
+    }
+    let k = key.to_string();
     spawn_local(async move {
-        if let Err(e) = fut.await { app(|a| a.err = Some(e)); }
-        render_with(true, false);
+        let res = fut.await;
+        let waited = WAITING.with(|w| w.borrow_mut().remove(&k));
+        if let Err(e) = res { if quiet && !waited { app(|a| a.loading.remove(&k)); return; } app(|a| a.err = Some(e)); }
+        if !quiet || waited { render_with(true, false); }
     });
 }
+fn quietly(f: impl FnOnce()) { QUIET.with(|q| q.set(true)); f(); QUIET.with(|q| q.set(false)); }
+
+/// Start loading what a page needs before the learner opens it, so the click shows it at once.
+pub fn warm(route: &str) {
+    quietly(|| {
+        let r = route;
+        if r == "math" || r == "math-progress" { need_mi(); }
+        else if r == "math-fx" {
+            if let Some(ix) = need::<SheetIndex>("content/math/sheet-index.json") {
+                if let Some(s) = ix.stages.first() { need::<Sheet>(&format!("content/math/sheet-{}.json", s.id)); }
+            }
+        }
+        else if r == "math-sym" { need::<SymBook>("content/math/symbols.json"); }
+        else if let Some(id) = r.strip_prefix("math-") { need_mi(); need_ms(id); }
+        else if r == "mech-fx" { need::<Vec<FxGroup>>("content/mech/fx.json"); }
+        else if r == "mech-calc" { need::<MechIndex>(mech::IDX); need::<Vec<calc::Def>>(calc::URL); }
+        else if r == "mech-lab" { need::<lab::LabData>(lab::DATA); }
+        else if r == "mech-lib" { need::<MechIndex>(mech::IDX); need::<extras::Lib>(extras::LIB); }
+        else if let Some(id) = r.strip_prefix("mech-t-") { need::<MechIndex>(mech::IDX); need::<MTopic>(&format!("content/mech/t-{id}.json")); }
+        else if let Some(m) = r.strip_prefix("mech-cards-") { need::<Vec<Card>>(&format!("content/mech/cards-{m}.json")); }
+        else if let Some(m) = r.strip_prefix("mech-quiz-") { need::<Vec<MQ>>(&format!("content/mech/quiz-{m}.json")); }
+        else if r.starts_with("mech") { need::<MechIndex>(mech::IDX); }
+        else if r.starts_with("cv") { need_cv(); }
+    });
+    load_tex();
+}
+/// Load the maths typesetter in the background (once).
+pub fn load_tex() { if get(&win(), "katex").is_undefined() { run_tex(); } }
 /// Fetch a JSON file once and keep it; returns None (and re-renders when ready) while it loads.
 pub fn need<T: DeserializeOwned + 'static>(url: &str) -> Option<Rc<T>> {
     if let Some(x) = app(|a| a.cache.get(url).cloned()) { return x.downcast::<T>().ok(); }
@@ -526,8 +567,21 @@ pub fn start() {
     let hc = Closure::<dyn FnMut()>::new(|| render(true));
     let _ = win().add_event_listener_with_callback("hashchange", hc.as_ref().unchecked_ref());
     hc.forget();
+    listen("pointerover", on_hover);
+    listen("touchstart", on_hover);
     render_with(true, false);
     store::init();
     fx::start();
     guide::init();
+    // Once the first page is up, quietly fetch the main tabs and the maths typesetter.
+    timeout(1200, || { for r in ["math", "mech", "cv", "math-fx", "mech-fx"] { warm(r); } });
+}
+
+/// Pointing at (or touching) a link starts loading its page before the click lands.
+fn on_hover(e: Event) {
+    let Some(tg) = e.target().and_then(|x| x.dyn_into::<Element>().ok()) else { return };
+    let Some(a) = tg.closest("a[href^='#']").ok().flatten() else { return };
+    let r = a.get_attribute("href").unwrap_or_default();
+    let r = r.trim_start_matches('#');
+    if !r.is_empty() { warm(r); }
 }

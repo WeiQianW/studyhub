@@ -98,8 +98,8 @@ fn recap_html(q: &str, a: &str) -> String {
 }
 
 pub fn topic(id: &str) -> String {
-    let Some(ix) = need::<MechIndex>(IDX) else { return skeleton() };
-    let Some(tp) = need::<MTopic>(&format!("content/mech/t-{id}.json")) else { return skeleton() };
+    let (ix, tp) = (need::<MechIndex>(IDX), need::<MTopic>(&format!("content/mech/t-{id}.json")));
+    let (Some(ix), Some(tp)) = (ix, tp) else { return skeleton() };
     let mm = ix.mods.get(&tp.module);
     let mname = mm.map(|m| crate::t1(&m.name)).unwrap_or("");
     set_last(&format!("mech-t-{id}"), &format!("{} · {} · {}", tr("Mechatronics", "机电一体化"), mname, crate::t1(&tp.title)));

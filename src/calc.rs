@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use web_sys::{Element, HtmlInputElement, HtmlSelectElement};
 
-const URL: &str = "content/mech/calcs.json";
+pub(crate) const URL: &str = "content/mech/calcs.json";
 
 // ==CORE BEGIN==
 use std::f64::consts::PI;

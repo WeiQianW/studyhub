@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use web_sys::Element;
 
-const LIB: &str = "content/mech/lib.json";
+pub(crate) const LIB: &str = "content/mech/lib.json";
 const PLAN_KEY: &str = "plan_hpw";
 
 #[derive(Deserialize)]
@@ -282,8 +282,8 @@ fn refresh_lib() {
 }
 
 pub fn library() -> String {
-    let Some(lib) = need::<Lib>(LIB) else { return skeleton() };
-    let Some(ix) = need::<MechIndex>(crate::mech::IDX) else { return skeleton() };
+    let (lib, ix) = (need::<Lib>(LIB), need::<MechIndex>(crate::mech::IDX));
+    let (Some(lib), Some(ix)) = (lib, ix) else { return skeleton() };
     let (_, tot) = counts(&lib);
     let ui = |k: &str| lib.ui.get(k).cloned().unwrap_or_default();
     let intro = ui(if zh() { "extra_intro_zh" } else { "extra_intro_en" }).replace("{tot}", &tot.to_string());

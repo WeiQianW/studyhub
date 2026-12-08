@@ -115,8 +115,8 @@ pub fn symbols() -> String {
 }
 
 pub fn stage(id: &str) -> String {
-    let Some(mi) = need_mi() else { return skeleton() };
-    let Some(st) = need_ms(id) else { return skeleton() };
+    let (mi, st) = (need_mi(), need_ms(id));
+    let (Some(mi), Some(st)) = (mi, st) else { return skeleton() };
     let pos = mi.stages.iter().position(|s| s.id == id).unwrap_or(0);
     set_last(&format!("math-{id}"), &format!("{} · {}", tr("Math", "数学"), crate::t1(&st.title)));
     let chips: String = st.topics.iter().enumerate().map(|(i, tp)| {
