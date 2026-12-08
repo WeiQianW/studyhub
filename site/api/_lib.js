@@ -68,6 +68,8 @@ export function session(req) {
 }
 
 export const origin = (req) => `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+// Sign-in always runs on the main address, so the return address GitHub and Google see never changes.
+export const canonical = () => (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/\/$/, '');
 export const random = (n = 24) => randomBytes(n).toString('base64url');
 export const sha256url = (s) => createHash('sha256').update(s).digest('base64url');
 // Only same-site page paths are allowed as the place to return to after signing in.

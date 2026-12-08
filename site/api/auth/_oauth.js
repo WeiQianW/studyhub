@@ -1,5 +1,5 @@
 // One handler per provider: without ?code it starts sign-in, with ?code it finishes it.
-import { PROVIDERS, configured, cookies, setCookie, startSession, origin, random, sha256url, safeNext } from '../_lib.js';
+import { PROVIDERS, configured, cookies, setCookie, startSession, origin, canonical, random, sha256url, safeNext } from '../_lib.js';
 
 const CFG = {
   github: {
@@ -33,7 +33,12 @@ export function oauth(name) {
     const p = PROVIDERS[name];
     const cfg = CFG[name];
     if (!configured().includes(name)) { res.statusCode = 503; return res.end('Sign-in with this provider is not set up yet.'); }
-    const redirect = `${origin(req)}/api/auth/${name}`;
+    const main = canonical() || origin(req);
+    // Opened on another of the project's addresses: restart sign-in on the main one.
+    if (!req.query.code && main !== origin(req)) {
+      res.statusCode = 302; res.setHeader('Location', `${main}/api/auth/${name}?next=${encodeURIComponent(safeNext(req.query.next))}`); return res.end();
+    }
+    const redirect = `${main}/api/auth/${name}`;
     const stateCookie = `lh_oauth_${name}`;
     const back = (path) => { res.statusCode = 302; res.setHeader('Location', path); res.end(); };
 
