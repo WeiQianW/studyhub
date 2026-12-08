@@ -1,0 +1,27 @@
+[package]
+name = "hub"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dependencies.web-sys]
+version = "0.3"
+features = ["Window","Document","Element","HtmlElement","Node","NodeList","Event","EventTarget","Location",
+ "HtmlInputElement","HtmlTextAreaElement","HtmlDialogElement","Response","KeyboardEvent","MouseEvent",
+ "IntersectionObserver","IntersectionObserverEntry","HtmlScriptElement","HtmlLinkElement","DomTokenList","CssStyleDeclaration","ScrollToOptions","ScrollBehavior","CanvasRenderingContext2d","HtmlCanvasElement","ImageData","PointerEvent","MediaQueryList","HtmlSelectElement","DomRect","SvgElement","Selection","Range","TreeWalker","NodeFilter","Text","CharacterData"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Hub</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="calc.css">
+<link rel="stylesheet" href="lab.css">
+<link rel="modulepreload" href="pkg/hub.js">
+<link rel="preload" href="pkg/hub_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="preload" href="content/manifest.json" as="fetch" crossorigin>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="tb" id="tb"><div class="tb-brand"><span class="lbl">DOC LH-01 · REV A</span><a href="#home">Learning hub</a></div></header>
+<div id="sp" aria-hidden="true"></div>
+<main id="view" class="view"><div class="skel" aria-busy="true"><i></i><i></i><i></i><i></i></div></main>
+<footer class="foot"><span class="lbl">Learning hub · built in Rust and WebAssembly</span><button class="ibtn" data-act="top" aria-label="Back to top">↑</button></footer>
+<button id="gbtn" class="gbtn" data-act="guide" hidden aria-label="Study guide"><span></span><b>AI</b></button>
+<aside id="gpanel" class="gpanel" hidden aria-label="Study guide"></aside>
+<dialog id="sx" aria-label="Search"><div class="sx-box"><input id="sx-q" type="search" autocomplete="off" spellcheck="false" aria-label="Search"><div id="sx-l" role="listbox"></div><div class="sx-foot">Esc</div></div></dialog>
+<script type="module">
+// Starter only: the application is the Rust/WebAssembly module in pkg/.
+import init from './pkg/hub.js';
+init({ module_or_path: './pkg/hub_bg.wasm' }).catch(e => {
+  const v = document.getElementById('view');
+  v.innerHTML = '<section class="panel pad"><h2>This page needs WebAssembly to run</h2><p class="muted"></p></section>';
+  v.querySelector('p').textContent = String(e && e.message || e);
+});
+</script>
+</body>
+</html>

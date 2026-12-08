@@ -1,0 +1,22 @@
+/* Mechatronics calculators page (src/calc.rs). Uses the app tokens only. */
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.calc-card{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;transition:border-color .2s}
+.calc-card:focus-within{border-color:var(--blue)}
+.cc-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.cc-h h3{margin:0;font-size:19px;line-height:1.2;flex:1 1 150px}
+.cc-h .row{gap:6px;flex-wrap:nowrap}
+.calc-card .seg{align-self:flex-start}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px 12px}
+.cf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cf span{font:500 11.5px/1.3 var(--f-m);color:var(--muted);letter-spacing:.02em}
+.cf input,.cf select{font:500 13.5px var(--f-m);color:var(--fg);background:var(--panel2);border:1px solid var(--line2);border-radius:0;padding:7px 8px;width:100%;min-width:0}
+.cf input:focus,.cf select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.co{border-top:1px solid var(--line);padding-top:10px;min-height:2.4em}
+.cout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:0}
+.cout dt{color:var(--muted);font-size:13px;line-height:1.35}
+.cout dd{margin:0;text-align:right;font:600 13.5px/1.35 var(--f-m);font-variant-numeric:tabular-nums;color:var(--fg);overflow-wrap:anywhere;max-width:20em;justify-self:end}
+.cout dt:nth-of-type(1)+dd{color:var(--orange)}
+.cerr{margin:0;padding:8px 10px;border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--fg);font-size:13px}
+.cout+.cerr{margin-top:8px}
+@media (max-width:520px){.cc-h .row{flex-wrap:wrap}.cout dd{max-width:12em}}
+@media (prefers-reduced-motion:reduce){.calc-card{transition:none}}

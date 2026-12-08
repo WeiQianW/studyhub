@@ -1,0 +1,56 @@
+/* Extras: study planner, progress page, library catalogue, print view. Tokens come from app.css. */
+.planner{gap:16px}
+.planner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:end}
+.planner-hours{display:flex;flex-direction:column;gap:4px}
+.planner-value{font-family:var(--f-d);font-weight:700;font-size:34px;line-height:1;color:var(--orange)}
+.planner-hpw{display:flex;flex-direction:column;gap:6px}
+.planner-hpw input{flex:none;width:110px;font-family:var(--f-m)}
+.planner-finish{font-size:17px;max-width:62ch}
+.planner-note{font-size:13.5px;max-width:70ch}
+.print-hint{font-size:13px}
+
+.xp-rows{display:flex;flex-direction:column;border-top:1px solid var(--line2)}
+.xp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,200px) 70px;gap:16px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;transition:background .2s}
+.xp-row:hover{background:var(--blue-soft)}
+.xp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.xp-row .mono{text-align:right}
+.xp-f{display:flex;flex-direction:column;gap:6px}
+.xp-ta{width:100%;font:12.5px/1.5 var(--f-m);color:var(--fg);background:var(--code);border:1px solid var(--line2);padding:10px 12px;resize:vertical;min-height:96px}
+.xp-ta:focus{outline:2px solid var(--blue);outline-offset:1px}
+.xp-msg{display:flex;flex-direction:column;gap:8px}
+.xp-list{margin:0;padding-left:20px;max-height:220px;overflow:auto}
+.bad{color:var(--bad)}
+
+.xnum{text-align:right;white-space:nowrap}
+table.lib{width:100%}
+table.lib th,table.lib td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.lib th{font:600 11px/1.2 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.lib th.xnum,table.lib td.xnum{text-align:right}
+#lib-chips{margin:12px 0 4px}
+#lib-chips .chip{cursor:pointer;font-family:inherit;color:var(--fg)}
+#lib-q{max-width:520px}
+
+@media print{
+  @page{margin:14mm}
+  .tb,.foot,.grid-bg,#net,#sp,#sx,#gbtn,#gpanel,.scan,.ibtn,.btn,.chip,.chips,.fold-tools,.search,.print-hint,button,input,select,.skel,.row .btn,.xp-ta,.planner-hpw,.nav,.pager{display:none!important}
+  *{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;clip-path:none!important}
+  :root,:root[data-theme="light"],:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#fff;--line:#bbb;--line2:#888;--fg:#000;--muted:#333;--blue:#000;--blue-soft:transparent;--orange:#000;--ok:#000;--bad:#000;--code:#fff;--code-ink:#000;--grid:transparent;color-scheme:light}
+  html,body{background:#fff!important;color:#000!important;font-size:11pt}
+  body *{color:#000!important;background:transparent!important;border-color:#888!important}
+  .view{max-width:none;padding:0;display:block;min-height:0}
+  .view>*{margin-bottom:14pt}
+  .rv,.view *{opacity:1!important;transform:none!important}
+  details.fold>summary .f-x{display:none}
+  .lesson,.topic,.fold-b>*,.fold-b{content-visibility:visible!important;contain-intrinsic-size:none!important;contain:none!important}
+  .fold-b{padding-left:0!important;animation:none!important}
+  details>*:not(summary){display:block}
+  .fx,.fx-eq,.fig,figure,.tex[data-d],.katex-display,pre,table,tr,.mcard,.qa,.block>h2,summary,.xp-row,.panel{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,summary{break-after:avoid;page-break-after:avoid}
+  .fx{border:1px solid #888!important;border-left:3px solid #000!important}
+  canvas{max-width:100%}
+  a{color:#000!important;text-decoration:underline}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:.82em;word-break:break-all;color:#333!important}
+  a[href^="#"]::after{content:none}
+  .meter{border:1px solid #888}
+  .meter i{background:#000!important}
+}
